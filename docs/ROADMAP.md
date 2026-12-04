@@ -9,6 +9,7 @@
 - [x] Device-only GPS location marker
 - [x] PWA manifest and app-shell service worker
 - [x] GitHub Pages build/deploy workflow
+- [x] User-selectable light/dark appearance and accent colour, saved per browser
 
 ## Phase 2 — verified FUTO geography
 - [ ] Obtain authoritative campus boundary polygon and approval to use it
