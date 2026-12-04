@@ -1,0 +1,43 @@
+# FUTO MAPS roadmap
+
+## Phase 1 — application foundation
+- [x] React + Vite application
+- [x] Responsive mobile and desktop interface
+- [x] MapLibre map canvas and zoom controls
+- [x] FUTO school and department directory seed
+- [x] Local search across names, acronyms and aliases
+- [x] Device-only GPS location marker
+- [x] PWA manifest and app-shell service worker
+- [x] GitHub Pages build/deploy workflow
+
+## Phase 2 — verified FUTO geography
+- [ ] Obtain authoritative campus boundary polygon and approval to use it
+- [ ] Survey SEET Head Roundabout and all campus entrances
+- [ ] Survey building footprints, labels, doors, roads, paths and junctions
+- [ ] Record source, licence, survey date, accuracy and reviewer per feature
+- [ ] Enforce a strict campus geofence and clip map layers to campus boundary
+- [ ] Prepare offline campus vector tiles
+
+## Phase 3 — routing
+- [ ] Build a routable pedestrian graph with accessibility and access restrictions
+- [ ] Make SEET Head Roundabout a featured hub, not a mandatory route waypoint
+- [ ] Support GPS, any campus destination, or the hub as origin
+- [ ] Calculate walking distance and estimated time
+- [ ] Add permitted motorcycle-passenger estimates only after transport and route verification
+- [ ] Test routes with campus users and transport operators
+
+## Phase 4 — imagery
+- [ ] Obtain licensed high-resolution aerial imagery
+- [ ] Draw original vector footprints from approved data and surveys
+- [ ] Photograph buildings, entrances and landmarks
+- [ ] Capture geotagged 360-degree campus panoramas
+
+## Phase 5 — live services and scale
+- [ ] Add visible, opt-in, time-limited live location sharing
+- [ ] Add consent-based transport location updates
+- [ ] Add moderated path closure and access reports
+- [ ] Host tiles and APIs with CDN and production capacity planning
+- [ ] Load-test concurrent traffic and complete security/privacy reviews
+
+## Accuracy rule
+Never publish guessed coordinates, distances, route times, traffic or live vehicle positions. Keep a place unpinned until its location is verified.

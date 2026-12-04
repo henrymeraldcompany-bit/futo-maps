@@ -1,0 +1,2 @@
+export function haversineDistanceKm(a,b){if(!a||!b)return null;const r=d=>d*Math.PI/180,R=6371.0088,dl=r(b.latitude-a.latitude),dn=r(b.longitude-a.longitude),p=r(a.latitude),q=r(b.latitude),h=Math.sin(dl/2)**2+Math.cos(p)*Math.cos(q)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h));}
+export function formatDistance(km){if(km==null||!Number.isFinite(km))return"Not available";return km<1?\`\${Math.round(km*1000)} m\`:\`\${km.toFixed(2)} km\`;}
