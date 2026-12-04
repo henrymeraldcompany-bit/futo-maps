@@ -1,5 +1,5 @@
-import {useCallback,useMemo,useRef,useState} from "react";
-import {ArrowUpRight,Bus,Bike,Building2,ChevronRight,Clock3,Compass,Footprints,GraduationCap,Images,Layers3,LocateFixed,MapPin,Menu,Minus,Navigation,Plus,Route,Search,ShieldCheck,Sparkles,X} from "lucide-react";
+import {useCallback,useEffect,useMemo,useRef,useState} from "react";
+import {ArrowUpRight,Bus,Building2,Check,ChevronRight,Clock3,Compass,Footprints,GraduationCap,Images,Layers3,LocateFixed,Menu,Minus,Moon,Navigation,Palette,Plus,Route,Search,Settings,ShieldCheck,Sparkles,Sun,X} from "lucide-react";
 import MapCanvas from "./components/MapCanvas.jsx";
 import {campusSummary,featuredDestinations,searchCampusPlaces} from "./data/places.js";
 
@@ -15,7 +15,24 @@ export default function App() {
   const [destination,setDestination]=useState("");
   const [mode,setMode]=useState("walk");
   const [panel,setPanel]=useState(true);
+  const [settingsOpen,setSettingsOpen]=useState(false);
+  const [theme,setTheme]=useState(()=>{
+    try{return localStorage.getItem("futo-maps-theme")==="dark"?"dark":"light";}catch{return "light";}
+  });
+  const [accentColor,setAccentColor]=useState(()=>{
+    try{
+      const saved=localStorage.getItem("futo-maps-accent");
+      return saved&&/^#[0-9a-f]{6}$/i.test(saved)?saved:"#176a48";
+    }catch{return "#176a48";}
+  });
   const mapActions=useRef(null);
+
+  useEffect(()=>{
+    try{
+      localStorage.setItem("futo-maps-theme",theme);
+      localStorage.setItem("futo-maps-accent",accentColor);
+    }catch{}
+  },[theme,accentColor]);
   const results=useMemo(()=>searchCampusPlaces(query,filter),[query,filter]);
 
   const onMapReady=useCallback((actions)=>{mapActions.current=actions;},[]);
@@ -54,15 +71,15 @@ export default function App() {
   };
 
   return (
-    <main className="app-shell">
-      <MapCanvas onReady={onMapReady} onStatus={onMapStatus} userLocation={gps} selectedPlace={selected}/>
+    <main className="app-shell" data-theme={theme} style={{"--accent":accentColor}}>
+      <MapCanvas onReady={onMapReady} onStatus={onMapStatus} userLocation={gps} selectedPlace={selected} theme={theme}/>
       <header className="mobile-topbar">
         <button className="icon-button" onClick={()=>setPanel((value)=>!value)} aria-label="Toggle search panel">{panel?<X size={19}/>:<Menu size={19}/>}</button>
         <div className="brand-lockup compact"><div className="brand-mark"><Compass size={19}/></div><div><strong>FUTO MAPS</strong><span>Explore Every Corner</span></div></div>
-        <button className="icon-button" onClick={locate} aria-label="Find my location"><LocateFixed size={19}/></button>
+        <div className="mobile-actions"><button className="icon-button" onClick={()=>setSettingsOpen(true)} aria-label="Appearance settings"><Palette size={18}/></button><button className="icon-button" onClick={locate} aria-label="Find my location"><LocateFixed size={19}/></button></div>
       </header>
       <aside className={"explore-panel " + (panel?"panel-open":"panel-collapsed")}>
-        <div className="panel-brand"><div className="brand-lockup"><div className="brand-mark"><Compass size={23}/></div><div><strong>FUTO MAPS</strong><span>Explore Every Corner</span></div></div><span className="campus-pill"><i className="status-dot"/> FUTO ONLY</span></div>
+        <div className="panel-brand"><div className="brand-lockup"><div className="brand-mark"><Compass size={23}/></div><div><strong>FUTO MAPS</strong><span>Explore Every Corner</span></div></div><div className="panel-brand-actions"><span className="campus-pill"><i className="status-dot"/> FUTO ONLY</span><button className="settings-trigger" onClick={()=>setSettingsOpen(true)} aria-label="Appearance settings" title="Appearance settings"><Settings size={17}/></button></div></div>
         <div className="panel-scroll">
           <section className="welcome-block"><p className="eyebrow">YOUR CAMPUS, MAPPED</p><h1>Find your way<br/><span>around FUTO.</span></h1><p className="welcome-copy">Search schools, departments and campus destinations from one place.</p></section>
           <section>
@@ -82,6 +99,39 @@ export default function App() {
       <div className="map-tools"><div className="map-control-group"><button onClick={()=>mapActions.current?.zoomIn()} aria-label="Zoom in"><Plus size={19}/></button><button onClick={()=>mapActions.current?.zoomOut()} aria-label="Zoom out"><Minus size={19}/></button></div><button className={locationState==="ready"?"map-tool-button located":"map-tool-button"} onClick={locate} aria-label="Locate me"><LocateFixed size={19}/></button><button className="map-tool-button" onClick={()=>{mapActions.current?.reset();setNotice("Returned to the FUTO overview.");}} aria-label="Reset map"><Compass size={19}/></button><div className="map-view-switch"><button className="view-active"><Layers3 size={15}/> Map</button><button disabled title="Satellite imagery requires a separately licensed source"><Images size={15}/> Satellite</button></div></div>
       <div className="map-bottom-note"><span><ShieldCheck size={14}/> Independent map foundation</span><span>360° campus imagery: collection pending</span></div>
       <button className="floating-directions" onClick={openDirections}><Route size={17}/> Directions</button>
+      {settingsOpen&&<div className="settings-backdrop" onClick={()=>setSettingsOpen(false)}>
+        <section className="settings-dialog" role="dialog" aria-modal="true" aria-labelledby="settings-title" onClick={(event)=>event.stopPropagation()}>
+          <div className="settings-header">
+            <div className="settings-heading-icon"><Palette size={19}/></div>
+            <div><p className="eyebrow">PERSONALISE YOUR MAP</p><h2 id="settings-title">Appearance</h2></div>
+            <button className="subtle-icon settings-close" onClick={()=>setSettingsOpen(false)} aria-label="Close appearance settings"><X size={19}/></button>
+          </div>
+          <p className="settings-description">Choose how FUTO MAPS looks on this device. Your choices are saved automatically.</p>
+          <div className="settings-section">
+            <div className="settings-label-row"><strong>Theme</strong><span>Choose light or dark</span></div>
+            <div className="settings-theme-options">
+              <button className={theme==="light"?"settings-theme-choice chosen":"settings-theme-choice"} onClick={()=>setTheme("light")}><Sun size={18}/><span>Light</span>{theme==="light"&&<Check size={15}/>}</button>
+              <button className={theme==="dark"?"settings-theme-choice chosen":"settings-theme-choice"} onClick={()=>setTheme("dark")}><Moon size={18}/><span>Dark</span>{theme==="dark"&&<Check size={15}/>}</button>
+            </div>
+          </div>
+          <div className="settings-section">
+            <div className="settings-label-row"><strong>Accent colour</strong><span>Personalise buttons and highlights</span></div>
+            <div className="accent-swatches">
+              {[
+                {name:"Emerald",value:"#176a48"},
+                {name:"Ocean blue",value:"#2876d2"},
+                {name:"Violet",value:"#7654d6"},
+                {name:"Sunset orange",value:"#d56b2f"},
+                {name:"Rose",value:"#c94c71"},
+                {name:"Teal",value:"#168c87"}
+              ].map((color)=><button key={color.value} className={accentColor===color.value?"accent-swatch selected":"accent-swatch"} style={{"--swatch":color.value}} onClick={()=>setAccentColor(color.value)} aria-label={color.name} title={color.name}>{accentColor===color.value&&<Check size={16}/>}</button>)}
+              <label className="custom-accent"><input type="color" value={accentColor} onChange={(event)=>setAccentColor(event.target.value)} aria-label="Choose custom accent colour"/><span>Custom</span></label>
+            </div>
+          </div>
+          <div className="settings-preview"><span className="preview-copy"><strong>Preview</strong><small>Your selected accent colour</small></span><button className="preview-button">Sample button</button></div>
+          <p className="settings-footnote"><ShieldCheck size={14}/> Saved only in this browser on this device.</p>
+        </section>
+      </div>}
       {notice&&<div className="notice-toast" role="status"><span>{notice}</span><button onClick={()=>setNotice("")} aria-label="Dismiss"><X size={15}/></button></div>}
     </main>
   );
