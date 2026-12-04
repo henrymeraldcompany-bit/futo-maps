@@ -1,5 +1,5 @@
 import {useCallback,useEffect,useMemo,useRef,useState} from "react";
-import {ArrowUpRight,Bus,Building2,Check,ChevronRight,Clock3,Compass,Footprints,GraduationCap,Images,Layers3,LocateFixed,Menu,Minus,Moon,Navigation,Palette,Plus,Route,Search,Settings,ShieldCheck,Sparkles,Sun,X} from "lucide-react";
+import {ArrowUpRight,Bus,Building2,Check,ChevronRight,Clock3,Compass,Footprints,GraduationCap,Images,Layers3,LocateFixed,MapPin,Menu,Minus,Moon,Navigation,Palette,Plus,RefreshCw,Route,Search,Settings,ShieldCheck,Sparkles,Sun,X} from "lucide-react";
 import MapCanvas from "./components/MapCanvas.jsx";
 import {campusSummary,featuredDestinations,searchCampusPlaces} from "./data/places.js";
 
@@ -26,6 +26,11 @@ export default function App() {
     }catch{return "#176a48";}
   });
   const mapActions=useRef(null);
+  const panelScrollRef=useRef(null);
+  const pullStartRef=useRef(null);
+  const pullDistanceRef=useRef(0);
+  const [pullDistance,setPullDistance]=useState(0);
+  const [isRefreshing,setIsRefreshing]=useState(false);
 
   useEffect(()=>{
     try{
@@ -33,6 +38,52 @@ export default function App() {
       localStorage.setItem("futo-maps-accent",accentColor);
     }catch{}
   },[theme,accentColor]);
+
+  useEffect(()=>{
+    const node=panelScrollRef.current;
+    if(!node)return;
+    const onStart=(event)=>{
+      if(window.innerWidth>760||isRefreshing||node.scrollTop>0||event.touches.length!==1)return;
+      pullStartRef.current={x:event.touches[0].clientX,y:event.touches[0].clientY};
+    };
+    const onMove=(event)=>{
+      const start=pullStartRef.current;
+      if(!start||isRefreshing||event.touches.length!==1)return;
+      const dx=event.touches[0].clientX-start.x;
+      const dy=event.touches[0].clientY-start.y;
+      if(dy<0||Math.abs(dx)>Math.abs(dy)*0.8){pullStartRef.current=null;pullDistanceRef.current=0;setPullDistance(0);return;}
+      if(dy>0&&node.scrollTop<=0){
+        event.preventDefault();
+        const distance=Math.min(104,dy*0.58);
+        pullDistanceRef.current=distance;
+        setPullDistance(distance);
+      }
+    };
+    const onEnd=()=>{
+      if(!pullStartRef.current)return;
+      pullStartRef.current=null;
+      if(pullDistanceRef.current>=68){
+        pullDistanceRef.current=0;
+        setIsRefreshing(true);
+        setPullDistance(76);
+        window.setTimeout(()=>window.location.reload(),450);
+      }else{
+        pullDistanceRef.current=0;
+        setPullDistance(0);
+      }
+    };
+    node.addEventListener("touchstart",onStart,{passive:true});
+    node.addEventListener("touchmove",onMove,{passive:false});
+    node.addEventListener("touchend",onEnd,{passive:true});
+    node.addEventListener("touchcancel",onEnd,{passive:true});
+    return()=>{
+      node.removeEventListener("touchstart",onStart);
+      node.removeEventListener("touchmove",onMove);
+      node.removeEventListener("touchend",onEnd);
+      node.removeEventListener("touchcancel",onEnd);
+    };
+  },[isRefreshing]);
+
   const results=useMemo(()=>searchCampusPlaces(query,filter),[query,filter]);
 
   const onMapReady=useCallback((actions)=>{mapActions.current=actions;},[]);
@@ -80,7 +131,8 @@ export default function App() {
       </header>
       <aside className={"explore-panel " + (panel?"panel-open":"panel-collapsed")}>
         <div className="panel-brand"><div className="brand-lockup"><div className="brand-mark"><Compass size={23}/></div><div><strong>FUTO MAPS</strong><span>Explore Every Corner</span></div></div><div className="panel-brand-actions"><span className="campus-pill"><i className="status-dot"/> FUTO ONLY</span><button className="settings-trigger" onClick={()=>setSettingsOpen(true)} aria-label="Appearance settings" title="Appearance settings"><Settings size={17}/></button></div></div>
-        <div className="panel-scroll">
+        <div className="panel-scroll" ref={panelScrollRef}>
+          <div className="pull-refresh-indicator" style={{height:pullDistance,opacity:pullDistance>4?1:0}}><RefreshCw size={15} className={isRefreshing?"refresh-spinning":""}/><span>{isRefreshing?"Refreshing FUTO MAPS…":pullDistance>=68?"Release to refresh":"Pull down to refresh"}</span></div>
           <section className="welcome-block"><p className="eyebrow">YOUR CAMPUS, MAPPED</p><h1>Find your way<br/><span>around FUTO.</span></h1><p className="welcome-copy">Search schools, departments and campus destinations from one place.</p></section>
           <section>
             <label className="search-box"><Search size={19}/><input value={query} onChange={(event)=>{setQuery(event.target.value);setSelected(null);}} placeholder="Search a school, department or place" aria-label="Search FUTO places"/>{query&&<button className="clear-search" onClick={()=>{setQuery("");setSelected(null);}} aria-label="Clear search"><X size={16}/></button>}<kbd>/</kbd></label>
