@@ -2,6 +2,7 @@ import{useEffect,useRef}from"react";
 import{Map as MapLibreMap,Marker,NavigationControl,ScaleControl,setWorkerUrl}from"maplibre-gl";
 import workerUrl from"maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 import"maplibre-gl/dist/maplibre-gl.css";
+import{campusPlaces}from"../data/places.js";
 setWorkerUrl(workerUrl);
 
 const START={center:[6.9952,5.3861],zoom:14.3};
@@ -20,8 +21,8 @@ function applyFutoCartography(map,theme){
  const layers=map.getStyle()?.layers||[];
  const building=layers.find(layer=>layer.id==="building"&&layer.type==="fill");
  if(building){
-  setPaint(map,"building","fill-color",dark?"#617568":"#d5e1d7");
-  setPaint(map,"building","fill-outline-color",dark?"#d0e2d4":"#789581");
+  setPaint(map,"building","fill-color",dark?"#718a78":"#d5e1d7");
+  setPaint(map,"building","fill-outline-color",dark?"#e0eee2":"#718e79");
   setPaint(map,"building","fill-opacity",1);
  }
  for(const layer of layers){
@@ -97,6 +98,65 @@ function applyFutoCartography(map,theme){
     "text-halo-blur":0.3
    }
   },firstSymbol);
+
+  // Dedicated FUTO overlay: display named campus places that have OSM coordinates.
+  // These are mapped points, not field-survey verified survey control points.
+  ["futo-osm-labels","futo-osm-circles"].forEach(id=>{
+   if(map.getLayer(id))map.removeLayer(id);
+  });
+  if(map.getSource("futo-osm-campus"))map.removeSource("futo-osm-campus");
+  const mappedPlaces=campusPlaces.filter(place=>
+   Array.isArray(place.coordinates)&&place.coordinateStatus==="OSM_MAPPED_NOT_FIELD_VERIFIED"
+  );
+  const mappedFeatures={
+   type:"FeatureCollection",
+   features:mappedPlaces.map(place=>({
+    type:"Feature",
+    id:place.id,
+    geometry:{type:"Point",coordinates:place.coordinates},
+    properties:{id:place.id,name:place.name,kind:place.kind,source:place.coordinateSource||"OpenStreetMap"}
+   }))
+  };
+  map.addSource("futo-osm-campus",{type:"geojson",data:mappedFeatures});
+  const futoSymbolBefore=(map.getStyle()?.layers||[]).find(layer=>layer.type==="symbol")?.id;
+  map.addLayer({
+   id:"futo-osm-circles",
+   type:"circle",
+   source:"futo-osm-campus",
+   minzoom:13,
+   paint:{
+    "circle-radius":["interpolate",["linear"],["zoom"],13,3.8,16,5,19,6],
+    "circle-color":dark?"#edbd79":"#176a48",
+    "circle-stroke-color":dark?"#f8faf7":"#ffffff",
+    "circle-stroke-width":1.6,
+    "circle-opacity":0.98
+   }
+  },futoSymbolBefore);
+  map.addLayer({
+   id:"futo-osm-labels",
+   type:"symbol",
+   source:"futo-osm-campus",
+   minzoom:13.2,
+   layout:{
+    "symbol-placement":"point",
+    "text-field":["get","name"],
+    "text-font":["Noto Sans Regular"],
+    "text-size":["interpolate",["linear"],["zoom"],13.2,8.5,15,10,17,12,19,14],
+    "text-max-width":12,
+    "text-padding":3,
+    "text-offset":[0,0.9],
+    "text-variable-anchor":["top","bottom","left","right"],
+    "text-allow-overlap":false,
+    "text-ignore-placement":false,
+    "symbol-sort-key":["match",["get","kind"],"Building",0,"Lecture hall",1,"Academic building",2,3]
+   },
+   paint:{
+    "text-color":dark?"#f5f8f5":"#1f3b2a",
+    "text-halo-color":dark?"#17241b":"#ffffff",
+    "text-halo-width":dark?2.2:1.8,
+    "text-halo-blur":0.25
+   }
+  },futoSymbolBefore);
   // The Dark style omits Liberty's POI label groups; add them back with a clear halo.
   if(dark){
    map.addLayer({

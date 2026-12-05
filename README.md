@@ -15,6 +15,7 @@ This is the first runnable application foundation, not yet a survey-accurate nav
 - One-finger map panning; light/dark appearance with original FUTO green styling.
 - High-contrast building footprints and outlines in both themes.
 - Named building labels, POI labels, road labels and water/place labels wherever underlying vector-map data supplies those features.
+- Dedicated labels for FUTO buildings with OpenStreetMap-derived coordinates; these appear as mapped, not field-survey verified.
 - SEET Head Roundabout as the proposed primary orientation landmark.
 - Directions interface with Smart Search and flexible endpoints; walking and campus transport choices are present while reliable routing awaits verified campus paths.
 - PWA manifest, app-shell service worker and GitHub Pages deployment workflow.

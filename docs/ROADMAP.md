@@ -21,9 +21,12 @@
 - [ ] Verify historical master-plan place names and current operating status with FUTO
 - [x] Enhance building fill and outline contrast in dark and light map themes
 - [x] Add building-name labels from named OpenMapTiles building features
+- [x] Add dedicated map labels and markers for OSM-mapped FUTO buildings
+- [x] Separate OSM-mapped location counts from field-verified pins
 - [x] Restore high-contrast POI labels in dark mode
 - [x] Improve road, place and water label contrast in dark mode
 - [ ] Survey remaining FUTO building footprints, labels, doors, roads, paths and junctions
+- [ ] Field-verify OSM-mapped FUTO names, building footprints and entrances
 - [ ] Record source, licence, survey date, accuracy and reviewer per feature
 - [ ] Enforce a strict campus geofence and clip map layers to campus boundary
 - [ ] Prepare offline campus vector tiles

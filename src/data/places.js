@@ -117,11 +117,34 @@ const extras = [
   {id:"pprc",name:"Public Procurement Research Centre",kind:"Research centre",aliases:["PPRC"],description:"Research centre. Exact facility location requires verification.",status:"catalogue-only",coordinates:null}
 ];
 
-export const campusPlaces = extras.concat(schools, departments);
+const osmMappedPlaces = [
+  {id:"administrative-building",name:"Administrative Building",kind:"Building",aliases:["ADMIN","Admin Building"],description:"OpenStreetMap-mapped FUTO feature. Its point and current use have not yet been field-survey verified.",status:"osm-mapped",coordinates:[6.99147,5.38443],coordinateStatus:"OSM_MAPPED_NOT_FIELD_VERIFIED",coordinateSource:"way/1197261872",coordinateLicense:"ODbL"},
+  {id:"dept-architecture",name:"Architecture",kind:"Department",school:"SOES",aliases:["Department of Architecture"],description:"OpenStreetMap-mapped FUTO feature. Its point and current use have not yet been field-survey verified.",status:"osm-mapped",coordinates:[6.99121,5.38428],coordinateStatus:"OSM_MAPPED_NOT_FIELD_VERIFIED",coordinateSource:"node/11109037934",coordinateLicense:"ODbL"},
+  {id:"dept-biochemistry",name:"Biochemistry",kind:"Department",school:"SOBS",aliases:["Biochemistry Department"],description:"OpenStreetMap-mapped FUTO feature. Its point and current use have not yet been field-survey verified.",status:"osm-mapped",coordinates:[6.99229,5.38336],coordinateStatus:"OSM_MAPPED_NOT_FIELD_VERIFIED",coordinateSource:"way/1197264116",coordinateLicense:"ODbL"},
+  {id:"gst-building",name:"GST Building",kind:"Building",aliases:["General Studies Building"],description:"OpenStreetMap-mapped FUTO feature. Its point and current use have not yet been field-survey verified.",status:"osm-mapped",coordinates:[6.99177,5.38587],coordinateStatus:"OSM_MAPPED_NOT_FIELD_VERIFIED",coordinateSource:"way/1197265487",coordinateLicense:"ODbL"},
+  {id:"saat-building",name:"SAAT Building",kind:"Building",aliases:["SAAT Faculty Building"],description:"OpenStreetMap-mapped FUTO feature. Its point and current use have not yet been field-survey verified.",status:"osm-mapped",coordinates:[6.99342,5.38405],coordinateStatus:"OSM_MAPPED_NOT_FIELD_VERIFIED",coordinateSource:"way/1197264691",coordinateLicense:"ODbL"},
+  {id:"saat-faculty",name:"SAAT Faculty",kind:"Academic building",aliases:[],description:"OpenStreetMap-mapped FUTO feature. Its point and current use have not yet been field-survey verified.",status:"osm-mapped",coordinates:[6.99375,5.38362],coordinateStatus:"OSM_MAPPED_NOT_FIELD_VERIFIED",coordinateSource:"way/1197264690",coordinateLicense:"ODbL"},
+  {id:"soes-auditorium",name:"SOES Auditorium",kind:"Building",aliases:[],description:"OpenStreetMap-mapped FUTO feature. Its point and current use have not yet been field-survey verified.",status:"osm-mapped",coordinates:[6.99079,5.38404],coordinateStatus:"OSM_MAPPED_NOT_FIELD_VERIFIED",coordinateSource:"way/1197264110",coordinateLicense:"ODbL"},
+  {id:"studio-2",name:"Studio 2",kind:"Building",aliases:[],description:"OpenStreetMap-mapped FUTO feature. Its point and current use have not yet been field-survey verified.",status:"osm-mapped",coordinates:[6.99105,5.38447],coordinateStatus:"OSM_MAPPED_NOT_FIELD_VERIFIED",coordinateSource:"way/1197264109",coordinateLicense:"ODbL"},
+  {id:"studio-4",name:"Studio 4",kind:"Building",aliases:[],description:"OpenStreetMap-mapped FUTO feature. Its point and current use have not yet been field-survey verified.",status:"osm-mapped",coordinates:[6.99145,5.38402],coordinateStatus:"OSM_MAPPED_NOT_FIELD_VERIFIED",coordinateSource:"way/1197264108",coordinateLicense:"ODbL"},
+  {id:"soes-surveying-department",name:"SOES Surveying Department",kind:"Building",aliases:["Surveying Department"],description:"OpenStreetMap-mapped FUTO feature. Its point and current use have not yet been field-survey verified.",status:"osm-mapped",coordinates:[6.99304,5.38522],coordinateStatus:"OSM_MAPPED_NOT_FIELD_VERIFIED",coordinateSource:"way/1197264111",coordinateLicense:"ODbL"},
+  {id:"soes-faculty-building",name:"SOES Faculty Building",kind:"Building",aliases:[],description:"OpenStreetMap-mapped FUTO feature. Its point and current use have not yet been field-survey verified.",status:"osm-mapped",coordinates:[6.99365,5.38512],coordinateStatus:"OSM_MAPPED_NOT_FIELD_VERIFIED",coordinateSource:"way/1197264112",coordinateLicense:"ODbL"},
+  {id:"soes-lecture-theatre",name:"SOES Lecture Theatre",kind:"Lecture hall",aliases:["SOES Lecture Theater"],description:"OpenStreetMap-mapped FUTO feature. Its point and current use have not yet been field-survey verified.",status:"osm-mapped",coordinates:[6.99397,5.38535],coordinateStatus:"OSM_MAPPED_NOT_FIELD_VERIFIED",coordinateSource:"way/1197264113",coordinateLicense:"ODbL"},
+  {id:"soes-faculty",name:"SOES Faculty",kind:"Academic unit",aliases:[],description:"OpenStreetMap-mapped FUTO feature. Its point and current use have not yet been field-survey verified.",status:"osm-mapped",coordinates:[6.99334,5.38504],coordinateStatus:"OSM_MAPPED_NOT_FIELD_VERIFIED",coordinateSource:"node/11109037935",coordinateLicense:"ODbL"},
+  {id:"entrepreneurship-building",name:"Entrepreneurship Studies Building",kind:"Building",aliases:["Entrepreneurial Studies Building"],description:"OpenStreetMap-mapped FUTO feature. Its point and current use have not yet been field-survey verified.",status:"osm-mapped",coordinates:[6.99021,5.38384],coordinateStatus:"OSM_MAPPED_NOT_FIELD_VERIFIED",coordinateSource:"way/1197264106",coordinateLicense:"ODbL"},
+  {id:"department-building-osm",name:"DEPARTMENT",kind:"Building",aliases:["Department Building","Unnamed Department Block"],description:"This generic name is the exact OpenStreetMap label for a mapped university-building feature; its specific department identity has not been confirmed.",status:"osm-mapped",coordinates:[6.9927,5.38335],coordinateStatus:"OSM_MAPPED_NOT_FIELD_VERIFIED",coordinateSource:"way/1197264689",coordinateLicense:"ODbL"}
+];
+const baseCampusPlaces = extras.concat(schools, departments);
+const osmMappedById = new Map(osmMappedPlaces.map((place) => [place.id, place]));
+export const campusPlaces = baseCampusPlaces.map((place) => {
+  const mapped = osmMappedById.get(place.id);
+  return mapped ? {...place, ...mapped} : place;
+}).concat(osmMappedPlaces.filter((place) => !baseCampusPlaces.some((existing) => existing.id === place.id)));
 export const campusSummary = {
   schoolCount:schools.length,
   departmentCount:departments.length,
-  verifiedCoordinateCount:campusPlaces.filter((place) => Array.isArray(place.coordinates)).length
+  mappedCoordinateCount:campusPlaces.filter((place) => Array.isArray(place.coordinates) && place.coordinateStatus === "OSM_MAPPED_NOT_FIELD_VERIFIED").length,
+  verifiedCoordinateCount:campusPlaces.filter((place) => place.coordinateStatus === "FIELD_VERIFIED").length
 };
 
 function normalise(value) {
