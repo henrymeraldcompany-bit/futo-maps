@@ -136,7 +136,49 @@ const osmMappedPlaces = [
   {id:"architecture-studio-5",name:"Architecture Studio 5",kind:"Building",aliases:["Studio 5"],description:"OpenStreetMap-mapped FUTO feature. Its point and current use have not yet been field-survey verified.",status:"osm-mapped",coordinates:[6.99048,5.38298],coordinateStatus:"OSM_MAPPED_NOT_FIELD_VERIFIED",coordinateSource:"way/1197264104",coordinateLicense:"ODbL"},
   {id:"department-building-osm",name:"DEPARTMENT",kind:"Building",aliases:["Department Building","Unnamed Department Block"],description:"This generic name is the exact OpenStreetMap label for a mapped university-building feature; its specific department identity has not been confirmed.",status:"osm-mapped",coordinates:[6.9927,5.38335],coordinateStatus:"OSM_MAPPED_NOT_FIELD_VERIFIED",coordinateSource:"way/1197264689",coordinateLicense:"ODbL"}
 ];
-const baseCampusPlaces = extras.concat(schools, departments);
+
+const researchLabelEntries = [
+  {id:"dental-technology-department",name:"Dental Technology Department",kind:"Department building",aliases:["Department of Dental Technology"],sourceReference:"FUTO_UPDATED_MASTER_PLAN"},
+  {id:"short-deans-building",name:"Short Dean's Building",kind:"Building",aliases:[],sourceReference:"FUTO_UPDATED_MASTER_PLAN"},
+  {id:"short-departmental-building",name:"Short Departmental Building",kind:"Building",aliases:[],sourceReference:"FUTO_UPDATED_MASTER_PLAN"},
+  {id:"short-lecture-hall",name:"Short Lecture Hall",kind:"Lecture hall",aliases:[],sourceReference:"FUTO_UPDATED_MASTER_PLAN"},
+  {id:"public-health-building",name:"Department of Public Health",kind:"Department building",aliases:["Public Health Building"],sourceReference:"FUTO_UPDATED_MASTER_PLAN"},
+  {id:"sos-office",name:"SOS Office",kind:"Office",aliases:[],sourceReference:"FUTO_UPDATED_MASTER_PLAN"},
+  {id:"slt-departmental-building",name:"SLT Departmental Building",kind:"Building",aliases:["Science Laboratory Technology Departmental Building"],sourceReference:"FUTO_UPDATED_MASTER_PLAN"},
+  {id:"slt-building",name:"SLT Building",kind:"Building",aliases:["Science Laboratory Technology Building"],sourceReference:"FUTO_UPDATED_MASTER_PLAN"},
+  {id:"slat-deans-office",name:"SLAT Dean's Office",kind:"Office",aliases:[],sourceReference:"FUTO_UPDATED_MASTER_PLAN"},
+  {id:"slat-departmental-building",name:"SLAT Departmental Building",kind:"Building",aliases:[],sourceReference:"FUTO_UPDATED_MASTER_PLAN"},
+  {id:"computer-science-laboratory",name:"Computer Science Laboratory",kind:"Laboratory",aliases:["Computer Science Lab"],sourceReference:"FUTO_UPDATED_MASTER_PLAN"},
+  {id:"lecture-halls",name:"Lecture Halls",kind:"Lecture hall",aliases:["FUTO Lecture Halls"],sourceReference:"FUTO_UPDATED_MASTER_PLAN"},
+  {id:"instrumentation-block",name:"Instrumentation Block",kind:"Building",aliases:["Instrumentation Block Offices"],sourceReference:"FUTO_UPDATED_MASTER_PLAN"},
+  {id:"engineering-education-building",name:"Engineering Building Education",kind:"Academic building",aliases:["Engineering Education Building"],sourceReference:"FUTO_UPDATED_MASTER_PLAN"},
+  {id:"soes-sos-departmental-building",name:"SOES/SOS Departmental Building",kind:"Building",aliases:[],sourceReference:"FUTO_UPDATED_MASTER_PLAN"},
+  {id:"cep-international-conference-centre",name:"CEP International Conference Centre",kind:"Conference facility",aliases:["CEP Intl Conference Centre","CEP Conference Centre"],sourceReference:"EKE_EMELUE_2020_MAP"},
+  {id:"tetfund-1000-capacity-lecture-hall",name:"TETFUND 1000-Capacity Lecture Hall",kind:"Lecture hall",aliases:["TETFUND 1000 Cap. Lecture Hall","TETFUND 1000 Capacity Lecture Hall"],sourceReference:"EKE_EMELUE_2020_MAP"},
+  {id:"futo-consult",name:"FUTO Consult",kind:"Service",aliases:["FUTO Consultancy"],sourceReference:"EKE_EMELUE_2020_MAP"},
+  {id:"asiabakas-square",name:"Asiabaka's Square",kind:"Landmark",aliases:["Asiabaka Square","Asiaba's Square"],sourceReference:"EKE_EMELUE_2020_MAP"},
+  {id:"futo-secondary-school",name:"FUTO Secondary School",kind:"School",aliases:["Federal Government Secondary School FUTO"],sourceReference:"DURUANYIM_2025_MAP"},
+  {id:"futo-staff-school",name:"FUTO Staff School",kind:"School",aliases:["FUTO Staff Primary School"],sourceReference:"PUBLISHED_FUTO_CAMPUS_MAP"},
+  {id:"st-thomas-catholic-church",name:"St. Thomas Catholic Church",kind:"Church",aliases:["Saint Thomas Catholic Church"],sourceReference:"PUBLISHED_FUTO_CAMPUS_MAP"},
+  {id:"anglican-chapel-of-light",name:"Anglican Chapel of Light",kind:"Church",aliases:["Anglican Church of Light"],sourceReference:"PUBLISHED_FUTO_CAMPUS_MAP"},
+  {id:"care-futo",name:"CARE FUTO",kind:"Research centre",aliases:["Centre for Agricultural Research and Extension"],sourceReference:"PUBLISHED_FUTO_CAMPUS_MAP"},
+  {id:"smat-complex",name:"SMAT Complex",kind:"Academic complex",aliases:["SMAT Building"],sourceReference:"PUBLISHED_FUTO_CAMPUS_MAP"},
+  {id:"pilot-library",name:"Pilot Library",kind:"Library",aliases:["Pilot Plant Library"],sourceReference:"EKE_EMELUE_2020_MAP"},
+  {id:"bike-stand",name:"Bike Stand",kind:"Transport",aliases:["Motorcycle Stand"],sourceReference:"EKE_EMELUE_2020_MAP"},
+  {id:"workshop-iii",name:"Workshop III",kind:"Workshop",aliases:["Workshop 3","Workshop Three"],sourceReference:"EKE_EMELUE_2020_MAP"},
+  {id:"old-registry",name:"Old Registry",kind:"Office",aliases:["FUTO Old Registry"],sourceReference:"EKE_EMELUE_2020_MAP"},
+  {id:"futo-ict-building",name:"FUTO ICT Building",kind:"Academic building",aliases:["ICT Building","Computer Centre"],sourceReference:"EKE_EMELUE_2020_MAP"},
+  {id:"elvis-buka-nasu-building",name:"Elvis Buka NASU Building",kind:"Building",aliases:["Elvis Buka NASSU Building","NASU Building"],sourceReference:"DURUANYIM_2025_MAP"},
+  {id:"department-of-agricultural-extension-building",name:"Department of Agricultural Extension",kind:"Department building",aliases:["Agricultural Extension Building"],sourceReference:"DURUANYIM_2025_MAP"},
+  {id:"saint-of-the-sea-church",name:"Saint of the Sea Church",kind:"Church",aliases:["St. of the Sea Church"],sourceReference:"REA_FUTO_INFRASTRUCTURE_MAP"}
+].map((place) => ({
+  ...place,
+  description:"This name appears in FUTO's updated master-plan legend or a published campus map. Its precise map pin, entrance and current status still need verification.",
+  status:"needs-verification",
+  coordinates:null
+}));
+
+const baseCampusPlaces = extras.concat(researchLabelEntries, schools, departments);
 const osmMappedById = new Map(osmMappedPlaces.map((place) => [place.id, place]));
 export const campusPlaces = baseCampusPlaces.map((place) => {
   const mapped = osmMappedById.get(place.id);

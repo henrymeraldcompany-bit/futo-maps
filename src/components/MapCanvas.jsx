@@ -21,8 +21,9 @@ function applyFutoCartography(map,theme){
  const layers=map.getStyle()?.layers||[];
  const building=layers.find(layer=>layer.id==="building"&&layer.type==="fill");
  if(building){
-  setPaint(map,"building","fill-color",dark?"#718a78":"#d5e1d7");
-  setPaint(map,"building","fill-outline-color",dark?"#e0eee2":"#718e79");
+  // Match the Light theme's building fill and outline exactly in both themes.
+  setPaint(map,"building","fill-color","#d5e1d7");
+  setPaint(map,"building","fill-outline-color","#718e79");
   setPaint(map,"building","fill-opacity",1);
  }
  for(const layer of layers){
@@ -67,9 +68,9 @@ function applyFutoCartography(map,theme){
    minzoom:13,
    filter:["match",["geometry-type"],["Polygon","MultiPolygon"],true,false],
    paint:{
-    "line-color":dark?"#d1e2d4":"#718e79",
+    "line-color":"#718e79",
     "line-width":["interpolate",["linear"],["zoom"],13,0.45,16,0.9,19,1.35],
-    "line-opacity":dark?0.95:0.78
+    "line-opacity":0.9
    }
   },beforeBuildingNext);
   const firstSymbol=(map.getStyle()?.layers||[]).find(layer=>layer.type==="symbol")?.id;
@@ -78,13 +79,13 @@ function applyFutoCartography(map,theme){
    type:"symbol",
    source:"openmaptiles",
    "source-layer":"building",
-   minzoom:15,
+   minzoom:13.8,
    filter:["any",["has","name"],["has","name:en"],["has","name_en"]],
    layout:{
     "symbol-placement":"point",
     "text-field":["coalesce",["get","name:en"],["get","name_en"],["get","name"]],
     "text-font":["Noto Sans Regular"],
-    "text-size":["interpolate",["linear"],["zoom"],15,9,17,11,20,14],
+    "text-size":["interpolate",["linear"],["zoom"],13.8,8.5,16,11,20,14],
     "text-max-width":10,
     "text-padding":3,
     "text-variable-anchor":["center","top","bottom","left","right"],
@@ -157,34 +158,33 @@ function applyFutoCartography(map,theme){
     "text-halo-blur":0.25
    }
   },futoSymbolBefore);
-  // The Dark style omits Liberty's POI label groups; add them back with a clear halo.
-  if(dark){
-   map.addLayer({
-    id:"futo-poi-labels",
-    type:"symbol",
-    source:"openmaptiles",
-    "source-layer":"poi",
-    minzoom:14.5,
-    filter:["any",["has","name"],["has","name:en"],["has","name_en"]],
-    layout:{
-     "symbol-placement":"point",
-     "text-field":["coalesce",["get","name:en"],["get","name_en"],["get","name"]],
-     "text-font":["Noto Sans Regular"],
-     "text-size":["interpolate",["linear"],["zoom"],14.5,9,16.5,10.5,19,13],
-     "text-max-width":9,
-     "text-padding":4,
-     "text-offset":[0,0.7],
-     "text-allow-overlap":false,
-     "text-ignore-placement":false
-    },
-    paint:{
-     "text-color":"#fff0cf",
-     "text-halo-color":"#19170f",
-     "text-halo-width":2,
-     "text-halo-blur":0.3
-    }
-   },firstSymbol);
-  }
+  // Ensure named points of interest are visible in both Light and Dark themes.
+  map.addLayer({
+   id:"futo-poi-labels",
+   type:"symbol",
+   source:"openmaptiles",
+   "source-layer":"poi",
+   minzoom:13.5,
+   filter:["any",["has","name"],["has","name:en"],["has","name_en"]],
+   layout:{
+    "symbol-placement":"point",
+    "text-field":["coalesce",["get","name:en"],["get","name_en"],["get","name"]],
+    "text-font":["Noto Sans Regular"],
+    "text-size":["interpolate",["linear"],["zoom"],13.5,8.5,16,11,19,13],
+    "text-max-width":10,
+    "text-padding":4,
+    "text-offset":[0,0.7],
+    "text-variable-anchor":["top","bottom","left","right"],
+    "text-allow-overlap":false,
+    "text-ignore-placement":false
+   },
+   paint:{
+    "text-color":dark?"#fff0cf":"#34483b",
+    "text-halo-color":dark?"#19170f":"#ffffff",
+    "text-halo-width":dark?2:1.7,
+    "text-halo-blur":0.3
+   }
+  },firstSymbol);
  }
 }
 

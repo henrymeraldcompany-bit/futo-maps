@@ -152,3 +152,16 @@
 /* FUTO's own OSM-derived place labels and dark-mode map controls */
 .app-shell[data-theme="dark"] .maplibregl-ctrl-attrib{color:#dce8df;background:#152119dd}
 .app-shell[data-theme="dark"] .maplibregl-ctrl-scale{color:#f0f5f0;border-color:#b2c4b6;background:#152119e8}
+
+
+/* FUTO MAPS startup splash screen */
+.splash-screen{position:fixed;z-index:50;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden;color:#f5fff7;background:radial-gradient(ellipse at 50% 42%,#24734e 0%,#176a48 45%,#0d3e2b 100%);animation:futo-splash-hide .55s ease 1.2s forwards}
+.splash-screen:before{content:"";position:absolute;width:min(80vw,520px);aspect-ratio:1;border:1px solid #ffffff20;border-radius:50%;box-shadow:0 0 0 28px #ffffff08,0 0 0 64px #ffffff05}
+.splash-brand{position:relative;z-index:1;display:flex;align-items:center;flex-direction:column;text-align:center;padding:24px}
+.splash-mark{display:grid;place-items:center;width:72px;height:72px;margin-bottom:22px;border:1px solid #ffffff70;border-radius:23px;color:#176a48;background:#f4fff6;box-shadow:0 12px 35px #04241560}
+.splash-eyebrow{margin:0 0 10px;color:#c5e7d1;font-size:8px;font-weight:800;letter-spacing:.2em}
+.splash-brand h1{margin:0;color:#fff;font:800 clamp(31px,7vw,43px)/1.05 Manrope,sans-serif;letter-spacing:.075em}
+.splash-subtitle{margin:12px 0 0;color:#d7eddd;font-size:12px;letter-spacing:.05em}
+.splash-credit{position:absolute;z-index:2;left:0;right:0;bottom:max(13px,env(safe-area-inset-bottom));color:#d7e9ddaa;font-size:7px;font-weight:500;letter-spacing:.08em;text-align:center}
+@keyframes futo-splash-hide{to{opacity:0;visibility:hidden;pointer-events:none}}
+@media(prefers-reduced-motion:reduce){.splash-screen{animation-duration:.01ms;animation-delay:.5s}}

@@ -4,6 +4,7 @@ import MapCanvas from "./components/MapCanvas.jsx";
 import {campusPlaces,campusSummary,featuredDestinations,searchCampusPlaces} from "./data/places.js";
 
 export default function App() {
+  const [splashVisible,setSplashVisible]=useState(true);
   const [query,setQuery]=useState("");
   const [filter,setFilter]=useState("All");
   const [selected,setSelected]=useState(null);
@@ -38,6 +39,11 @@ export default function App() {
   useEffect(()=>{
     try{localStorage.setItem("futo-maps-theme",theme);}catch{}
   },[theme]);
+
+  useEffect(()=>{
+    const splashTimer=window.setTimeout(()=>setSplashVisible(false),1750);
+    return()=>window.clearTimeout(splashTimer);
+  },[]);
 
   useEffect(()=>{
     const node=panelScrollRef.current;
@@ -199,6 +205,15 @@ export default function App() {
 
   return (
     <main className="app-shell" data-theme={theme}>
+      {splashVisible&&<div className="splash-screen" role="status" aria-label="FUTO MAPS loading">
+        <div className="splash-brand">
+          <div className="splash-mark"><Compass size={31} strokeWidth={1.7}/></div>
+          <p className="splash-eyebrow">FEDERAL UNIVERSITY OF TECHNOLOGY, OWERRI</p>
+          <h1>FUTO MAPS</h1>
+          <p className="splash-subtitle">Explore your campus</p>
+        </div>
+        <span className="splash-credit">made by Gozie</span>
+      </div>}
       <MapCanvas onReady={onMapReady} onStatus={onMapStatus} userLocation={gps} selectedPlace={selected} theme={theme} pickMode={mapPickMode} onMapPick={handleMapPick} originPoint={mapOrigin} destinationPoint={mapDestination}/>
       <header className="mobile-topbar">
         <button className="icon-button" onClick={()=>setPanel((value)=>!value)} aria-label="Toggle search panel">{panel?<X size={19}/>:<Menu size={19}/>}</button>
