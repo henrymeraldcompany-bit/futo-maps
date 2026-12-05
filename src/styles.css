@@ -138,3 +138,7 @@
 .app-shell[data-theme="dark"] .map-pick-banner{border-color:#47745b;color:#c8e3d0;background:#203629}
 .app-shell[data-theme="dark"] .map-pick-banner button{color:#c8e3d0}
 @media(max-width:760px){.map-pick-banner{top:calc(env(safe-area-inset-top) + 60px);font-size:10px}}
+
+.route-origin-marker,.route-destination-marker{width:20px;height:20px;border:3px solid #fff;border-radius:50%;box-shadow:0 2px 9px #0006}
+.route-origin-marker{background:#176a48}
+.route-destination-marker{background:#d94f45}

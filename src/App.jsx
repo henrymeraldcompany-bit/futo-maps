@@ -186,7 +186,7 @@ export default function App() {
       ?[gps.longitude,gps.latitude]
       :originMode==="map"&&mapOrigin
         ?[mapOrigin.longitude,mapOrigin.latitude]
-        :originPlace?.coordinates;
+        :originMode==="roundabout"?roundabout?.coordinates:originPlace?.coordinates;
     const destinationCoordinates=mapDestination
       ?[mapDestination.longitude,mapDestination.latitude]
       :destinationPlace?.coordinates;

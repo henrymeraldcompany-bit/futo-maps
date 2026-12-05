@@ -12,11 +12,14 @@ export default function MapCanvas({onReady,userLocation,selectedPlace,onStatus,t
   mapRef.current=map;map.addControl(new NavigationControl({showCompass:true,showZoom:false}),"top-right");map.addControl(new ScaleControl({unit:"metric",maxWidth:110}),"bottom-left");
   map.once("load",()=>{onStatus?.("ready");onReady?.({zoomIn:()=>map.zoomIn({duration:250}),zoomOut:()=>map.zoomOut({duration:250}),reset:()=>map.flyTo({...START,duration:700})});});
   map.on("error",e=>{if(e?.error){console.warn("Map service:",e.error.message);onStatus?.("degraded");}});
-  map.on("click",event=>{
-   if(pickMode&&onMapPick)onMapPick({longitude:event.lngLat.lng,latitude:event.lngLat.lat});
-  });
   return()=>{gpsMarker.current?.remove();placeMarker.current?.remove();originMarker.current?.remove();destinationMarker.current?.remove();map.remove();mapRef.current=null;};
- },[onReady,onStatus,pickMode,onMapPick]);
+ },[onReady,onStatus]);
+ useEffect(()=>{
+  if(!mapRef.current||!pickMode||!onMapPick)return;
+  const handleMapClick=(event)=>onMapPick({longitude:event.lngLat.lng,latitude:event.lngLat.lat});
+  mapRef.current.on("click",handleMapClick);
+  return()=>{mapRef.current?.off("click",handleMapClick);};
+ },[pickMode,onMapPick]);
  useEffect(()=>{
   if(!mapRef.current||lastTheme.current===theme)return;
   lastTheme.current=theme;
@@ -27,14 +30,16 @@ export default function MapCanvas({onReady,userLocation,selectedPlace,onStatus,t
   if(canvas)canvas.classList.toggle("map-picking",Boolean(pickMode));
  },[pickMode]);
  useEffect(()=>{
-  if(!mapRef.current||!originPoint)return;
-  originMarker.current?.remove();
+  if(!mapRef.current)return;
+  originMarker.current?.remove();originMarker.current=null;
+  if(!originPoint)return;
   const el=document.createElement("div");el.className="route-origin-marker";el.setAttribute("aria-label","Selected route starting point");
   originMarker.current=new Marker({element:el}).setLngLat([originPoint.longitude,originPoint.latitude]).addTo(mapRef.current);
  },[originPoint]);
  useEffect(()=>{
-  if(!mapRef.current||!destinationPoint)return;
-  destinationMarker.current?.remove();
+  if(!mapRef.current)return;
+  destinationMarker.current?.remove();destinationMarker.current=null;
+  if(!destinationPoint)return;
   const el=document.createElement("div");el.className="route-destination-marker";el.setAttribute("aria-label","Selected route destination");
   destinationMarker.current=new Marker({element:el}).setLngLat([destinationPoint.longitude,destinationPoint.latitude]).addTo(mapRef.current);
  },[destinationPoint]);
