@@ -22,6 +22,7 @@
 - [x] Enhance building fill and outline contrast in dark and light map themes
 - [x] Add building-name labels from named OpenMapTiles building features
 - [x] Add dedicated map labels and markers for OSM-mapped FUTO buildings
+- [x] Add a small set of source-linked third-party GPS points with a separate unverified status
 - [x] Separate OSM-mapped location counts from field-verified pins
 - [x] Restore high-contrast POI labels in dark mode
 - [x] Improve road, place and water label contrast in dark mode
@@ -54,7 +55,7 @@
 - [ ] Load-test concurrent traffic and complete security/privacy reviews
 
 ## Label coverage note
-Map labels are rendered from the underlying OpenMapTiles/OpenStreetMap vector features wherever names and geometries exist. The FUTO campus master-plan legend is a reference directory, not a georeferenced coordinate dataset; catalogue entries without surveyed coordinates are not shown as fabricated map pins.
+Map labels are rendered from the underlying OpenMapTiles/OpenStreetMap vector features wherever names and geometries exist. Search also includes facility names from the FUTO updated master-plan legend, FUTO institutional notices and events, and independently published campus maps/directories. The master-plan legend is a reference directory, not a georeferenced coordinate dataset; catalogue entries without source-backed coordinates are not shown as fabricated map pins. A small set of third-party GPS points is displayed with an explicit provisional status, separate from OSM and field-survey records.
 
 ## Accuracy rule
 Never publish guessed coordinates, distances, route times, traffic or live vehicle positions. Keep a place unpinned until its location is verified.

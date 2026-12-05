@@ -102,7 +102,7 @@ export default function App() {
     setSelected(place);
     setQuery(place.name);
     setDirections(false);
-    setNotice(place.name + ": exact map pin is awaiting verification.");
+    setNotice(place.name + (Array.isArray(place.coordinates) ? ": a source-mapped position is shown, but it has not been field-verified." : ": this place is searchable, but no mapped position is available yet."));
     if(window.innerWidth<760)setPanel(false);
   };
 
@@ -212,7 +212,7 @@ export default function App() {
           <h1>FUTO MAPS</h1>
           <p className="splash-subtitle">Explore your campus</p>
         </div>
-        <span className="splash-credit">made by Gozie</span>
+        <span className="splash-credit">made by Godzilla</span>
       </div>}
       <MapCanvas onReady={onMapReady} onStatus={onMapStatus} userLocation={gps} selectedPlace={selected} theme={theme} pickMode={mapPickMode} onMapPick={handleMapPick} originPoint={mapOrigin} destinationPoint={mapDestination}/>
       <header className="mobile-topbar">
@@ -261,7 +261,7 @@ export default function App() {
           </section>}
           {!query&&!selected&&!directions&&<section className="quick-section"><div className="section-title-row"><div><p className="eyebrow">START EXPLORING</p><h2>Popular places</h2></div><Sparkles size={18} className="sparkle-icon"/></div><div className="featured-list">{featuredDestinations.map((place)=><button className="featured-row" key={place.id} onClick={()=>choose(place)}><span className="featured-icon">{place.kind==="Landmark"?<Compass size={17}/>:<Building2 size={17}/>}</span><span><strong>{place.name}</strong><small>{place.kind==="Landmark"?"Primary orientation landmark":place.shortName}</small></span><ArrowUpRight size={16}/></button>)}</div></section>}
           <section className="hub-card"><div className="hub-icon"><Compass size={19}/></div><div><span className="eyebrow">MAIN ORIENTATION POINT</span><strong>SEET Head Roundabout</strong><p>Featured starting point. GPS or another verified campus place should also be available as an origin.</p></div></section>
-          <section className="map-status-card"><div className="map-status-head"><i className={mapStatus==="ready"?"status-dot":"status-dot muted"}/>{mapStatus==="ready"?"Base map connected":mapStatus==="degraded"?"Map connection interrupted":"Connecting to map…"}</div><p>Building footprints, road names, place names and mapped points are labelled wherever the underlying map data provides them. Some FUTO places have OSM-mapped positions that still need field verification; other catalogue entries remain unpinned.</p><div className="data-counts"><span><strong>{campusSummary.schoolCount}</strong> schools</span><span><strong>{campusSummary.departmentCount}</strong> departments</span><span><strong>{campusSummary.mappedCoordinateCount}</strong> mapped places</span><span><strong>{campusSummary.verifiedCoordinateCount}</strong> field-verified</span></div></section>
+          <section className="map-status-card"><div className="map-status-head"><i className={mapStatus==="ready"?"status-dot":"status-dot muted"}/>{mapStatus==="ready"?"Base map connected":mapStatus==="degraded"?"Map connection interrupted":"Connecting to map…"}</div><p>Building footprints, road names and named points of interest are labelled wherever the underlying map data provides them. The campus catalogue includes {campusSummary.mappedCoordinateCount} source-mapped points, of which {campusSummary.thirdPartyCoordinateCount} come from independent public GPS listings. None has been field-verified yet; other catalogue entries remain searchable but unpinned.</p><div className="data-counts"><span><strong>{campusSummary.schoolCount}</strong> schools</span><span><strong>{campusSummary.departmentCount}</strong> departments</span><span><strong>{campusSummary.mappedCoordinateCount}</strong> mapped places</span><span><strong>{campusSummary.verifiedCoordinateCount}</strong> field-verified</span></div></section>
         </div>
         <footer className="panel-footer"><span><ShieldCheck size={14}/> GPS stays on this device</span><span>© OpenStreetMap contributors</span></footer>
       </aside>

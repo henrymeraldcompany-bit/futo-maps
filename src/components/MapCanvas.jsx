@@ -19,12 +19,21 @@ function applyFutoCartography(map,theme){
  if(!map.isStyleLoaded())return;
  const dark=theme==="dark";
  const layers=map.getStyle()?.layers||[];
- const building=layers.find(layer=>layer.id==="building"&&layer.type==="fill");
- if(building){
-  // Match the Light theme's building fill and outline exactly in both themes.
-  setPaint(map,"building","fill-color","#d5e1d7");
-  setPaint(map,"building","fill-outline-color","#718e79");
-  setPaint(map,"building","fill-opacity",1);
+ // Keep all building geometry in the exact Light-theme palette, even in Dark mode.
+ // Include layers that identify buildings by source-layer rather than the id "building".
+ for(const layer of layers){
+  const isBuilding=layer.id==="building"||layer["source-layer"]==="building";
+  if(!isBuilding)continue;
+  if(layer.type==="fill"){
+   setPaint(map,layer.id,"fill-color","#d5e1d7");
+   setPaint(map,layer.id,"fill-outline-color","#718e79");
+   setPaint(map,layer.id,"fill-opacity",1);
+  }else if(layer.type==="fill-extrusion"){
+   setPaint(map,layer.id,"fill-extrusion-color","#d5e1d7");
+   setPaint(map,layer.id,"fill-extrusion-opacity",1);
+  }else if(layer.type==="line"){
+   setPaint(map,layer.id,"line-color","#718e79");
+  }
  }
  for(const layer of layers){
   if(layer.type==="symbol"&&layer.paint&&Object.prototype.hasOwnProperty.call(layer.paint,"text-color")){
@@ -106,8 +115,9 @@ function applyFutoCartography(map,theme){
    if(map.getLayer(id))map.removeLayer(id);
   });
   if(map.getSource("futo-osm-campus"))map.removeSource("futo-osm-campus");
+  const mappedStatuses=new Set(["OSM_MAPPED_NOT_FIELD_VERIFIED","THIRD_PARTY_MAPPED_NOT_FIELD_VERIFIED"]);
   const mappedPlaces=campusPlaces.filter(place=>
-   Array.isArray(place.coordinates)&&place.coordinateStatus==="OSM_MAPPED_NOT_FIELD_VERIFIED"
+   Array.isArray(place.coordinates)&&mappedStatuses.has(place.coordinateStatus)
   );
   const mappedFeatures={
    type:"FeatureCollection",
@@ -115,7 +125,7 @@ function applyFutoCartography(map,theme){
     type:"Feature",
     id:place.id,
     geometry:{type:"Point",coordinates:place.coordinates},
-    properties:{id:place.id,name:place.name,kind:place.kind,source:place.coordinateSource||"OpenStreetMap"}
+    properties:{id:place.id,name:place.name,kind:place.kind,source:place.coordinateSource||"OpenStreetMap",coordinateStatus:place.coordinateStatus||"OSM_MAPPED_NOT_FIELD_VERIFIED"}
    }))
   };
   map.addSource("futo-osm-campus",{type:"geojson",data:mappedFeatures});
@@ -127,7 +137,7 @@ function applyFutoCartography(map,theme){
    minzoom:13,
    paint:{
     "circle-radius":["interpolate",["linear"],["zoom"],13,3.8,16,5,19,6],
-    "circle-color":dark?"#edbd79":"#176a48",
+    "circle-color":["match",["get","coordinateStatus"],"THIRD_PARTY_MAPPED_NOT_FIELD_VERIFIED",dark?"#9bc8df":"#286a83",dark?"#edbd79":"#176a48"],
     "circle-stroke-color":dark?"#f8faf7":"#ffffff",
     "circle-stroke-width":1.6,
     "circle-opacity":0.98
