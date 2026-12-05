@@ -171,7 +171,7 @@ const researchLabelEntries = [
   {id:"elvis-buka-nasu-building",name:"Elvis Buka NASU Building",kind:"Building",aliases:["Elvis Buka NASSU Building","NASU Building"],sourceReference:"DURUANYIM_2025_MAP"},
   {id:"department-of-agricultural-extension-building",name:"Department of Agricultural Extension",kind:"Department building",aliases:["Agricultural Extension Building"],sourceReference:"DURUANYIM_2025_MAP"},
   {id:"saint-of-the-sea-church",name:"Saint of the Sea Church",kind:"Church",aliases:["St. of the Sea Church"],sourceReference:"REA_FUTO_INFRASTRUCTURE_MAP"}
-].map((place) => ({
+].filter((place) => !extras.some((existing) => existing.id === place.id || (place.id === "elvis-buka-nasu-building" && existing.id === "nasu-building"))).map((place) => ({
   ...place,
   description:"This name appears in FUTO's updated master-plan legend or a published campus map. Its precise map pin, entrance and current status still need verification.",
   status:"needs-verification",
