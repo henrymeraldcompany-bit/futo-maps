@@ -9,17 +9,23 @@
 - [x] Device-only GPS location marker
 - [x] PWA manifest and app-shell service worker
 - [x] GitHub Pages build/deploy workflow
-- [x] User-selectable light/dark appearance and accent colour, saved per browser
+- [x] User-selectable light/dark appearance, saved per browser; original FUTO green retained
+- [x] One-finger map panning on touch screens
+- [x] Smart-search origin and destination selection across schools, departments and named FUTO places
+- [x] Origin choices: current GPS location, SEET Head Roundabout, any searched place, or a point selected on the map
+- [x] Destination choices: any searched FUTO place or a point selected on the map
 
 ## Phase 2 — verified FUTO geography
 - [ ] Obtain authoritative campus boundary polygon and approval to use it
 - [ ] Survey SEET Head Roundabout and all campus entrances
+- [ ] Verify historical master-plan place names and current operating status with FUTO
 - [ ] Survey building footprints, labels, doors, roads, paths and junctions
 - [ ] Record source, licence, survey date, accuracy and reviewer per feature
 - [ ] Enforce a strict campus geofence and clip map layers to campus boundary
 - [ ] Prepare offline campus vector tiles
 
 ## Phase 3 — routing
+- [ ] Georeference approved campus map plans and validate the campus boundary
 - [ ] Build a routable pedestrian graph with accessibility and access restrictions
 - [ ] Make SEET Head Roundabout a featured hub, not a mandatory route waypoint
 - [ ] Support GPS, any campus destination, or the hub as origin
