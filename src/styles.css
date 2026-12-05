@@ -142,3 +142,9 @@
 .route-origin-marker,.route-destination-marker{width:20px;height:20px;border:3px solid #fff;border-radius:50%;box-shadow:0 2px 9px #0006}
 .route-origin-marker{background:#176a48}
 .route-destination-marker{background:#d94f45}
+
+/* Map labels and selected-place callouts */
+.place-marker-label{display:flex;align-items:center;gap:7px;max-width:220px;transform:translateY(-3px);pointer-events:none}
+.place-marker-dot{width:17px;height:17px;flex:0 0 17px;border:3px solid #fff;border-radius:50%;background:#d99d34;box-shadow:0 2px 8px #0007}
+.place-marker-text{max-width:190px;overflow:hidden;padding:5px 8px;border:1px solid #dce7de;border-radius:7px;color:#24392b;background:#fff;font-size:10px;font-weight:800;line-height:1.25;text-overflow:ellipsis;white-space:nowrap;box-shadow:0 2px 8px #0003}
+.app-shell[data-theme="dark"] .place-marker-text{border-color:#8aa18f;color:#f0f6f1;background:#1b2a20}

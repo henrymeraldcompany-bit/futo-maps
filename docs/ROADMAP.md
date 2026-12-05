@@ -19,7 +19,11 @@
 - [ ] Obtain authoritative campus boundary polygon and approval to use it
 - [ ] Survey SEET Head Roundabout and all campus entrances
 - [ ] Verify historical master-plan place names and current operating status with FUTO
-- [ ] Survey building footprints, labels, doors, roads, paths and junctions
+- [x] Enhance building fill and outline contrast in dark and light map themes
+- [x] Add building-name labels from named OpenMapTiles building features
+- [x] Restore high-contrast POI labels in dark mode
+- [x] Improve road, place and water label contrast in dark mode
+- [ ] Survey remaining FUTO building footprints, labels, doors, roads, paths and junctions
 - [ ] Record source, licence, survey date, accuracy and reviewer per feature
 - [ ] Enforce a strict campus geofence and clip map layers to campus boundary
 - [ ] Prepare offline campus vector tiles
@@ -45,6 +49,9 @@
 - [ ] Add moderated path closure and access reports
 - [ ] Host tiles and APIs with CDN and production capacity planning
 - [ ] Load-test concurrent traffic and complete security/privacy reviews
+
+## Label coverage note
+Map labels are rendered from the underlying OpenMapTiles/OpenStreetMap vector features wherever names and geometries exist. The FUTO campus master-plan legend is a reference directory, not a georeferenced coordinate dataset; catalogue entries without surveyed coordinates are not shown as fabricated map pins.
 
 ## Accuracy rule
 Never publish guessed coordinates, distances, route times, traffic or live vehicle positions. Keep a place unpinned until its location is verified.

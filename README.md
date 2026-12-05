@@ -13,6 +13,8 @@ This is the first runnable application foundation, not yet a survey-accurate nav
 - Directions origin choices: current GPS, SEET Head Roundabout, searched FUTO place, or a point tapped on the map.
 - Destination choices: searched FUTO place or a point tapped on the map.
 - One-finger map panning; light/dark appearance with original FUTO green styling.
+- High-contrast building footprints and outlines in both themes.
+- Named building labels, POI labels, road labels and water/place labels wherever underlying vector-map data supplies those features.
 - SEET Head Roundabout as the proposed primary orientation landmark.
 - Directions interface with Smart Search and flexible endpoints; walking and campus transport choices are present while reliable routing awaits verified campus paths.
 - PWA manifest, app-shell service worker and GitHub Pages deployment workflow.
@@ -29,7 +31,7 @@ Create a production build:
     npm run preview
 
 ## Data status
-The directory includes named places transcribed from published FUTO campus map/master-plan references, but there are currently **0 verified campus place coordinates**. All such names remain subject to confirmation against current campus signage and records. The map camera is approximate. The official campus boundary, SEET Head Roundabout pin, building footprints, entrances, roads and walkways still need authoritative verification and field survey. Smart Search supports endpoint selection now, but turn-by-turn routing and travel-time estimates remain unavailable until verified coordinates and a connected campus path network exist. The map is not yet strictly clipped to the legal campus boundary. Do not use this prototype to claim accurate navigation distances or travel times.
+The directory includes named places transcribed from published FUTO campus map/master-plan references, but there are currently **0 verified campus place coordinates**. All such names remain subject to confirmation against current campus signage and records. The map camera is approximate. The official campus boundary, SEET Head Roundabout pin, building footprints, entrances, roads and walkways still need authoritative verification and field survey. Smart Search supports endpoint selection now, but turn-by-turn routing and travel-time estimates remain unavailable until verified coordinates and a connected campus path network exist. The map is not yet strictly clipped to the legal campus boundary. Map labels and building footprints depend on existing OpenStreetMap/OpenMapTiles coverage; gaps require FUTO survey and verification. Do not use this prototype to claim accurate navigation distances or travel times.
 
 ## Deployment
 The workflow builds the dist directory and deploys it to GitHub Pages on pushes to main. In repository Settings, ensure Pages is configured to use **GitHub Actions**.

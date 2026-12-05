@@ -3,47 +3,236 @@ import{Map as MapLibreMap,Marker,NavigationControl,ScaleControl,setWorkerUrl}fro
 import workerUrl from"maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 import"maplibre-gl/dist/maplibre-gl.css";
 setWorkerUrl(workerUrl);
-const START={center:[6.990,5.388],zoom:14.3};
+
+const START={center:[6.9952,5.3861],zoom:14.3};
+const LIGHT_STYLE="https://tiles.openfreemap.org/styles/liberty";
+const DARK_STYLE="https://tiles.openfreemap.org/styles/dark";
+
+function setPaint(map,layerId,property,value){
+ try{if(map.getLayer(layerId))map.setPaintProperty(layerId,property,value);}catch(error){console.warn("FUTO map style:",layerId,property,error);}
+}
+function setLayout(map,layerId,property,value){
+ try{if(map.getLayer(layerId))map.setLayoutProperty(layerId,property,value);}catch(error){console.warn("FUTO map layout:",layerId,property,error);}
+}
+function applyFutoCartography(map,theme){
+ if(!map.isStyleLoaded())return;
+ const dark=theme==="dark";
+ const layers=map.getStyle()?.layers||[];
+ const building=layers.find(layer=>layer.id==="building"&&layer.type==="fill");
+ if(building){
+  setPaint(map,"building","fill-color",dark?"#617568":"#d5e1d7");
+  setPaint(map,"building","fill-outline-color",dark?"#d0e2d4":"#789581");
+  setPaint(map,"building","fill-opacity",1);
+ }
+ for(const layer of layers){
+  if(layer.type==="symbol"&&layer.paint&&Object.prototype.hasOwnProperty.call(layer.paint,"text-color")){
+   const sourceLayer=layer["source-layer"];
+   let color=dark?"#e7eee9":"#35483b";
+   let halo=dark?"#111b14":"#ffffff";
+   if(sourceLayer==="water_name"||sourceLayer==="waterway"){color=dark?"#a9d5e1":"#3e7180";halo=dark?"#10282e":"#ffffff";}
+   else if(sourceLayer==="transportation_name"){color=dark?"#f1f4ef":"#48594e";halo=dark?"#111812":"#ffffff";}
+   else if(sourceLayer==="place"){color=dark?"#edf2ed":"#34493b";halo=dark?"#111812":"#ffffff";}
+   else if(sourceLayer==="poi"){color=dark?"#fff0cf":"#3b4d40";halo=dark?"#19170f":"#ffffff";}
+   setPaint(map,layer.id,"text-color",color);
+   setPaint(map,layer.id,"text-halo-color",halo);
+   setPaint(map,layer.id,"text-halo-width",dark?1.7:1.25);
+   setPaint(map,layer.id,"text-halo-blur",dark?0.35:0.2);
+  }
+  if(layer.type==="line"&&layer["source-layer"]==="transportation"&&dark){
+   const id=layer.id||"";
+   if(id.includes("path"))setPaint(map,id,"line-color","#7fa88a");
+   else if(id.includes("major")&&id.includes("casing"))setPaint(map,id,"line-color","#718477");
+   else if(id.includes("major")&&id.includes("inner"))setPaint(map,id,"line-color","#b7c4ba");
+   else if(id.includes("minor")||id.includes("service"))setPaint(map,id,"line-color","#829388");
+   else if(id.includes("motorway")&&id.includes("casing"))setPaint(map,id,"line-color","#8a9a8f");
+  }
+  if(layer.id==="water"&&dark)setPaint(map,"water","fill-color","#174452");
+  if(layer.id==="waterway"&&dark)setPaint(map,"waterway","line-color","#397e8b");
+  if(layer.id==="landuse_park"&&dark)setPaint(map,"landuse_park","fill-color","#1b3828");
+  if(layer.id==="landcover_wood"&&dark)setPaint(map,"landcover_wood","fill-color","#1c3b2a");
+ }
+ // Draw clearer building edges in both themes.
+ ["futo-building-outline","futo-building-labels","futo-poi-labels"].forEach(id=>{
+  if(map.getLayer(id))map.removeLayer(id);
+ });
+ const buildingIndex=layers.findIndex(layer=>layer.id==="building");
+ const beforeBuildingNext=buildingIndex>=0?layers[buildingIndex+1]?.id:undefined;
+ if(map.getSource("openmaptiles")){
+  map.addLayer({
+   id:"futo-building-outline",
+   type:"line",
+   source:"openmaptiles",
+   "source-layer":"building",
+   minzoom:13,
+   filter:["match",["geometry-type"],["Polygon","MultiPolygon"],true,false],
+   paint:{
+    "line-color":dark?"#d1e2d4":"#718e79",
+    "line-width":["interpolate",["linear"],["zoom"],13,0.45,16,0.9,19,1.35],
+    "line-opacity":dark?0.95:0.78
+   }
+  },beforeBuildingNext);
+  const firstSymbol=(map.getStyle()?.layers||[]).find(layer=>layer.type==="symbol")?.id;
+  map.addLayer({
+   id:"futo-building-labels",
+   type:"symbol",
+   source:"openmaptiles",
+   "source-layer":"building",
+   minzoom:15,
+   filter:["any",["has","name"],["has","name:en"],["has","name_en"]],
+   layout:{
+    "symbol-placement":"point",
+    "text-field":["coalesce",["get","name:en"],["get","name_en"],["get","name"]],
+    "text-font":["Noto Sans Regular"],
+    "text-size":["interpolate",["linear"],["zoom"],15,9,17,11,20,14],
+    "text-max-width":10,
+    "text-padding":3,
+    "text-variable-anchor":["center","top","bottom","left","right"],
+    "text-allow-overlap":false,
+    "text-ignore-placement":false
+   },
+   paint:{
+    "text-color":dark?"#f2f7f3":"#263b2e",
+    "text-halo-color":dark?"#111a14":"#ffffff",
+    "text-halo-width":dark?2:1.7,
+    "text-halo-blur":0.3
+   }
+  },firstSymbol);
+  // The Dark style omits Liberty's POI label groups; add them back with a clear halo.
+  if(dark){
+   map.addLayer({
+    id:"futo-poi-labels",
+    type:"symbol",
+    source:"openmaptiles",
+    "source-layer":"poi",
+    minzoom:14.5,
+    filter:["any",["has","name"],["has","name:en"],["has","name_en"]],
+    layout:{
+     "symbol-placement":"point",
+     "text-field":["coalesce",["get","name:en"],["get","name_en"],["get","name"]],
+     "text-font":["Noto Sans Regular"],
+     "text-size":["interpolate",["linear"],["zoom"],14.5,9,16.5,10.5,19,13],
+     "text-max-width":9,
+     "text-padding":4,
+     "text-offset":[0,0.7],
+     "text-allow-overlap":false,
+     "text-ignore-placement":false
+    },
+    paint:{
+     "text-color":"#fff0cf",
+     "text-halo-color":"#19170f",
+     "text-halo-width":2,
+     "text-halo-blur":0.3
+    }
+   },firstSymbol);
+  }
+ }
+}
+
 export default function MapCanvas({onReady,userLocation,selectedPlace,onStatus,theme="light",pickMode="",onMapPick,originPoint,destinationPoint}){
- const node=useRef(null),mapRef=useRef(null),gpsMarker=useRef(null),placeMarker=useRef(null),originMarker=useRef(null),destinationMarker=useRef(null),lastTheme=useRef(theme);
+ const node=useRef(null),mapRef=useRef(null),gpsMarker=useRef(null),placeMarker=useRef(null),originMarker=useRef(null),destinationMarker=useRef(null),lastTheme=useRef(theme),themeRef=useRef(theme);
+ useEffect(()=>{themeRef.current=theme;},[theme]);
  useEffect(()=>{
   if(!node.current||mapRef.current)return;
-  const map=new MapLibreMap({container:node.current,style:theme==="dark"?"https://tiles.openfreemap.org/styles/dark":"https://tiles.openfreemap.org/styles/liberty",center:START.center,zoom:START.zoom,minZoom:12.8,maxZoom:20,maxPitch:55,renderWorldCopies:false,dragPan:true,cooperativeGestures:false,touchPitch:false});
-  mapRef.current=map;map.addControl(new NavigationControl({showCompass:true,showZoom:false}),"top-right");map.addControl(new ScaleControl({unit:"metric",maxWidth:110}),"bottom-left");
-  map.once("load",()=>{onStatus?.("ready");onReady?.({zoomIn:()=>map.zoomIn({duration:250}),zoomOut:()=>map.zoomOut({duration:250}),reset:()=>map.flyTo({...START,duration:700})});});
-  map.on("error",e=>{if(e?.error){console.warn("Map service:",e.error.message);onStatus?.("degraded");}});
-  return()=>{gpsMarker.current?.remove();placeMarker.current?.remove();originMarker.current?.remove();destinationMarker.current?.remove();map.remove();mapRef.current=null;};
+  const map=new MapLibreMap({
+   container:node.current,
+   style:theme==="dark"?DARK_STYLE:LIGHT_STYLE,
+   center:START.center,
+   zoom:START.zoom,
+   minZoom:12.8,
+   maxZoom:20,
+   maxPitch:55,
+   renderWorldCopies:false,
+   dragPan:true,
+   cooperativeGestures:false,
+   touchPitch:false
+  });
+  mapRef.current=map;
+  map.addControl(new NavigationControl({showCompass:true,showZoom:false}),"top-right");
+  map.addControl(new ScaleControl({unit:"metric",maxWidth:110}),"bottom-left");
+  map.on("style.load",()=>applyFutoCartography(map,themeRef.current));
+  map.once("load",()=>{
+   applyFutoCartography(map,themeRef.current);
+   onStatus?.("ready");
+   onReady?.({
+    zoomIn:()=>map.zoomIn({duration:250}),
+    zoomOut:()=>map.zoomOut({duration:250}),
+    reset:()=>map.flyTo({...START,duration:700})
+   });
+  });
+  map.on("error",event=>{
+   if(event?.error){console.warn("Map service:",event.error.message);onStatus?.("degraded");}
+  });
+  return()=>{
+   gpsMarker.current?.remove();
+   placeMarker.current?.remove();
+   originMarker.current?.remove();
+   destinationMarker.current?.remove();
+   map.remove();
+   mapRef.current=null;
+  };
  },[onReady,onStatus]);
  useEffect(()=>{
   if(!mapRef.current||!pickMode||!onMapPick)return;
-  const handleMapClick=(event)=>onMapPick({longitude:event.lngLat.lng,latitude:event.lngLat.lat});
+  const handleMapClick=event=>onMapPick({longitude:event.lngLat.lng,latitude:event.lngLat.lat});
   mapRef.current.on("click",handleMapClick);
   return()=>{mapRef.current?.off("click",handleMapClick);};
  },[pickMode,onMapPick]);
  useEffect(()=>{
-  if(!mapRef.current||lastTheme.current===theme)return;
+  const map=mapRef.current;
+  if(!map||lastTheme.current===theme)return;
   lastTheme.current=theme;
-  mapRef.current.setStyle(theme==="dark"?"https://tiles.openfreemap.org/styles/dark":"https://tiles.openfreemap.org/styles/liberty");
+  map.setStyle(theme==="dark"?DARK_STYLE:LIGHT_STYLE,{diff:false});
  },[theme]);
  useEffect(()=>{
   const canvas=mapRef.current?.getCanvas();
   if(canvas)canvas.classList.toggle("map-picking",Boolean(pickMode));
  },[pickMode]);
  useEffect(()=>{
-  if(!mapRef.current)return;
-  originMarker.current?.remove();originMarker.current=null;
+  const map=mapRef.current;
+  if(!map)return;
+  originMarker.current?.remove();
+  originMarker.current=null;
   if(!originPoint)return;
-  const el=document.createElement("div");el.className="route-origin-marker";el.setAttribute("aria-label","Selected route starting point");
-  originMarker.current=new Marker({element:el}).setLngLat([originPoint.longitude,originPoint.latitude]).addTo(mapRef.current);
+  const el=document.createElement("div");
+  el.className="route-origin-marker";
+  el.setAttribute("aria-label","Selected route starting point");
+  originMarker.current=new Marker({element:el}).setLngLat([originPoint.longitude,originPoint.latitude]).addTo(map);
  },[originPoint]);
  useEffect(()=>{
-  if(!mapRef.current)return;
-  destinationMarker.current?.remove();destinationMarker.current=null;
+  const map=mapRef.current;
+  if(!map)return;
+  destinationMarker.current?.remove();
+  destinationMarker.current=null;
   if(!destinationPoint)return;
-  const el=document.createElement("div");el.className="route-destination-marker";el.setAttribute("aria-label","Selected route destination");
-  destinationMarker.current=new Marker({element:el}).setLngLat([destinationPoint.longitude,destinationPoint.latitude]).addTo(mapRef.current);
+  const el=document.createElement("div");
+  el.className="route-destination-marker";
+  el.setAttribute("aria-label","Selected route destination");
+  destinationMarker.current=new Marker({element:el}).setLngLat([destinationPoint.longitude,destinationPoint.latitude]).addTo(map);
  },[destinationPoint]);
- useEffect(()=>{if(!mapRef.current||!userLocation)return;gpsMarker.current?.remove();const el=document.createElement("div");el.className="gps-marker";el.setAttribute("aria-label","Your current location");gpsMarker.current=new Marker({element:el}).setLngLat([userLocation.longitude,userLocation.latitude]).addTo(mapRef.current);mapRef.current.flyTo({center:[userLocation.longitude,userLocation.latitude],zoom:17,duration:800});},[userLocation]);
- useEffect(()=>{if(!mapRef.current||!selectedPlace?.coordinates)return;placeMarker.current?.remove();const el=document.createElement("div");el.className="place-marker";placeMarker.current=new Marker({element:el}).setLngLat(selectedPlace.coordinates).addTo(mapRef.current);mapRef.current.flyTo({center:selectedPlace.coordinates,zoom:18,duration:800});},[selectedPlace]);
- return <div className="map-canvas" ref={node} aria-label="Interactive FUTO campus map"/>;
+ useEffect(()=>{
+  const map=mapRef.current;
+  if(!map||!userLocation)return;
+  gpsMarker.current?.remove();
+  const el=document.createElement("div");
+  el.className="gps-marker";
+  el.setAttribute("aria-label","Your current location");
+  gpsMarker.current=new Marker({element:el}).setLngLat([userLocation.longitude,userLocation.latitude]).addTo(map);
+  map.flyTo({center:[userLocation.longitude,userLocation.latitude],zoom:17,duration:800});
+ },[userLocation]);
+ useEffect(()=>{
+  const map=mapRef.current;
+  if(!map||!selectedPlace?.coordinates)return;
+  placeMarker.current?.remove();
+  const el=document.createElement("div");
+  el.className="place-marker-label";
+  const dot=document.createElement("span");
+  dot.className="place-marker-dot";
+  const label=document.createElement("span");
+  label.className="place-marker-text";
+  label.textContent=selectedPlace.name;
+  el.append(dot,label);
+  placeMarker.current=new Marker({element:el,anchor:"bottom"}).setLngLat(selectedPlace.coordinates).addTo(map);
+  map.flyTo({center:selectedPlace.coordinates,zoom:18,duration:800});
+ },[selectedPlace]);
+ return <div className="map-canvas" ref={node} aria-label="Interactive FUTO campus map"/>
 }
